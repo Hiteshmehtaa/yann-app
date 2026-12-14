@@ -40,6 +40,7 @@ import { BookingStepReview } from '../../components/booking/wizard/BookingStepRe
 import { BookingTimerModal } from '../../components/BookingTimerModal';
 import { BookingAnimation } from '../../components/animations'; // Assuming this exists given original file
 import { MissingDataFallback } from '../../components/MissingDataFallback';
+import { toCalendarDay } from '../../components/ui/CustomDateTimePicker';
 
 const { width, height } = Dimensions.get('window');
 
@@ -383,7 +384,7 @@ export const BookingWizardScreen: React.FC<Props> = ({ navigation, route }) => {
                     latitude: selectedAddress?.latitude || 0,
                     longitude: selectedAddress?.longitude || 0,
 
-                    bookingDate: bookingDate ? bookingDate.toISOString().split('T')[0] : '',
+                    bookingDate: bookingDate ? toCalendarDay(bookingDate) : '',
                     date: bookingDate,
                     bookingTime: bookingTime ? bookingTime.toTimeString().substring(0, 5) : '',
                     time: bookingTime, // keep Date obj if backend handles it

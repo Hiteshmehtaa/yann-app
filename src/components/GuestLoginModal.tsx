@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     modalContainer: {
         width: '100%',
         maxWidth: 340,
-        borderRadius: RADIUS.xl,
+        borderRadius: RADIUS.xlarge,
         overflow: 'hidden',
         ...SHADOWS.lg,
     },

@@ -71,7 +71,9 @@ export function getEnhancedErrorMessage(error: any): EnhancedError {
     // Validation errors
     if (status === 400) {
         const errors = data?.errors;
-        const errorList = errors ? Object.values(errors).join(', ') : '';
+        const errorList = errors
+            ? Object.values(errors).map((e: any) => e?.message ?? e).join(', ')
+            : '';
 
         return {
             title: 'Invalid Input',

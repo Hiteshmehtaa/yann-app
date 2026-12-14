@@ -168,6 +168,8 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
     { icon: 'shield-checkmark-outline', title: 'Verify Identity', subtitle: getVerificationStatus().text, onPress: handleVerification, badgeColor: getVerificationStatus().color },
     { icon: 'wallet-outline', title: 'Wallet Balance', onPress: () => navigation.navigate('Wallet') },
     { icon: 'gift-outline', title: 'Refer & Earn', onPress: () => navigation.navigate('Referral') },
+    { icon: 'compass-outline', title: 'Local Guides', onPress: () => navigation.navigate('GuideSearch') },
+    { icon: 'map-outline', title: 'Guide with Yann', onPress: () => navigation.navigate('GuideDashboard') },
     { icon: 'language-outline', title: 'Language', onPress: () => navigation.navigate('LanguageSettings') },
     { icon: 'help-circle-outline', title: 'Help & Support', onPress: () => navigation.navigate('HelpSupport') },
   ];

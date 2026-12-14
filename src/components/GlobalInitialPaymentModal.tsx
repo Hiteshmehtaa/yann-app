@@ -22,9 +22,9 @@ export const GlobalInitialPaymentModal: React.FC = () => {
   const fetchBookingDetails = async (bookingId: string) => {
     try {
       setIsLoading(true);
-      const response = await apiService.getBooking(bookingId);
+      const response = await apiService.getBookingById(bookingId);
       if (response.success) {
-        setBooking(response.booking);
+        setBooking(response.data);
       }
     } catch (error) {
       console.error('Failed to fetch booking details:', error);
@@ -71,7 +71,7 @@ export const GlobalInitialPaymentModal: React.FC = () => {
       providerName={paymentModalData.providerName || booking.providerName || 'Provider'}
       initialPaymentAmount={paymentModalData.initialPaymentAmount || Math.round(booking.totalPrice * 0.25)}
       totalAmount={booking.totalPrice}
-      expiresAt={paymentModalData.expiresAt}
+      expiresAt={paymentModalData.expiresAt || ''}
       onClose={handleClose}
       onPaymentSuccess={handlePaymentSuccess}
       onTimeout={handleTimeout}

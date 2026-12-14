@@ -36,6 +36,7 @@ export const GlobalPaymentModal: React.FC = () => {
   }, [paymentModalData]);
 
   const fetchBookingDetails = async (bookingId: string) => {
+    const paymentType = paymentModalData?.type;
     try {
       setIsLoading(true);
       const response = await apiService.getMyBookings();
@@ -46,7 +47,7 @@ export const GlobalPaymentModal: React.FC = () => {
           console.log('✅ Booking found for modal:', foundBooking._id, 'status:', foundBooking.status);
 
           // STRICT CHECK: Verify if payment is actually needed
-          if (paymentModalData.type === 'completion') {
+          if (paymentType === 'completion') {
             const isActuallyPaid = foundBooking.paymentStatus === 'paid' ||
               foundBooking.walletPaymentStage === 'completed' ||
               (foundBooking.escrowDetails?.isCompletionPaid === true);
@@ -103,7 +104,7 @@ export const GlobalPaymentModal: React.FC = () => {
     refreshNotifications();
 
     if (navigationRef.isReady()) {
-      navigationRef.navigate('MainTabs' as never, { screen: 'BookingsList' } as never);
+      (navigationRef as any).navigate('MainTabs', { screen: 'BookingsList' });
     }
   };
 

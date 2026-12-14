@@ -259,10 +259,10 @@ export const ProviderIncomingRequest: React.FC<ProviderIncomingRequestProps> = (
 
         // Start continuous vibration
         if (Platform.OS === 'android') {
-            // Android supports native looping: vibrate(pattern, repeatIndex)
+            // Android supports native looping: vibrate(pattern, repeat)
             // Pattern: [wait, vibrate, wait]
-            // repeatIndex: index to repeat from (1 = repeat vibrate+wait)
-            Vibration.vibrate([0, 1000, 1000], 0); // Continuous loop
+            // The second argument repeats the pattern until cancel()
+            Vibration.vibrate([0, 1000, 1000], true); // Continuous loop
         } else {
             // iOS manual loop
             Vibration.vibrate(1000);

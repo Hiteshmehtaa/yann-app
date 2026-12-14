@@ -85,6 +85,16 @@ import { SafetyPolicyScreen } from '../screens/legal/SafetyPolicyScreen';
 // Admin Screens
 import { AdminPushNotificationScreen } from '../screens/admin/AdminPushNotificationScreen';
 
+// Guide Screens
+import { GuideSearchScreen } from '../screens/guide/GuideSearchScreen';
+import { GuideDestinationScreen } from '../screens/guide/GuideDestinationScreen';
+import { GuideRequestFormScreen } from '../screens/guide/GuideRequestFormScreen';
+import { GuideRequestsScreen } from '../screens/guide/GuideRequestsScreen';
+import { GuideRequestDetailScreen } from '../screens/guide/GuideRequestDetailScreen';
+import { GuideDashboardScreen } from '../screens/guide/GuideDashboardScreen';
+import { GuideOnboardingScreen } from '../screens/guide/GuideOnboardingScreen';
+import { GuideBookingDetailScreen } from '../screens/guide/GuideBookingDetailScreen';
+
 // Global Components
 import { GlobalPaymentModal } from '../components/GlobalPaymentModal';
 import { GlobalBookingRequestModal } from '../components/GlobalBookingRequestModal';
@@ -134,6 +144,15 @@ type RootStackParamList = {
   BookingDetail: { booking: any };
   Favorites: undefined;
   AdminPush: undefined;
+  // Guide screens
+  GuideSearch: { query?: string } | undefined;
+  GuideDestination: { destinationId: string };
+  GuideRequestForm: { destinationId?: string } | undefined;
+  GuideRequests: undefined;
+  GuideRequestDetail: { requestId: string };
+  GuideDashboard: undefined;
+  GuideOnboarding: { step?: number } | undefined;
+  GuideBookingDetail: { bookingId: string };
 };
 
 // Premium Apple-like Theme - Using new design system
@@ -322,29 +341,23 @@ function ProviderTabNavigator() {
   );
 }
 
-const linking = {
+// A path may point at only one screen, or every incoming link throws. Residents and
+// partners have different tabs, so the config is built for whoever is signed in.
+const buildLinking = (isProvider: boolean) => ({
   prefixes: [Linking.createURL('/'), 'yann://', 'https://yann.app', 'https://www.yann.app'],
   config: {
     screens: {
-      MainTabs: {
-        screens: {
-          Profile: 'verification-success',
-          Home: {
-            screens: {
-              ProviderPublicProfile: 'provider/:providerId',
-            },
-          },
-        },
-      },
-      ProviderTabs: {
-        screens: {
-          ProviderProfile: 'verification-success',
-        },
-      },
+      ...(isProvider
+        ? { ProviderTabs: { screens: { ProviderProfile: 'verification-success' } } }
+        : { MainTabs: { screens: { Profile: 'verification-success' } } }),
       ProviderPublicProfile: 'provider/:providerId',
+      // Where the DigiLocker result page sends a guide back to
+      GuideDashboard: 'guide-verification',
     },
   },
-};
+});
+const residentLinking = buildLinking(false);
+const partnerLinking = buildLinking(true);
 
 export function AppNavigator() {
   const { isAuthenticated, isLoading, user, isGuest, hasSeenOnboarding, completeOnboarding } = useAuth();
@@ -356,7 +369,7 @@ export function AppNavigator() {
   const isProvider = user?.role === 'provider';
 
   return (
-    <NavigationContainer ref={navigationRef} theme={PremiumTheme} linking={linking as any}>
+    <NavigationContainer ref={navigationRef} theme={PremiumTheme} linking={(isProvider ? partnerLinking : residentLinking) as any}>
       <Stack.Navigator
         screenOptions={{
           headerShown: false,
@@ -390,6 +403,9 @@ export function AppNavigator() {
                 <Stack.Screen name="DocumentUpload" component={DocumentUploadScreen as any} options={screenTransitionConfig} />
                 <Stack.Screen name="LanguageSettings" component={LanguageSettingsScreen as any} options={screenTransitionConfig} />
                 <Stack.Screen name="AdminPush" component={AdminPushNotificationScreen as any} options={screenTransitionConfig} />
+                <Stack.Screen name="GuideDashboard" component={GuideDashboardScreen as any} options={screenTransitionConfig} />
+                <Stack.Screen name="GuideOnboarding" component={GuideOnboardingScreen as any} options={screenTransitionConfig} />
+                <Stack.Screen name="GuideBookingDetail" component={GuideBookingDetailScreen as any} options={screenTransitionConfig} />
               </>
             ) : (
               <>
@@ -422,6 +438,14 @@ export function AppNavigator() {
                 <Stack.Screen name="LanguageSettings" component={LanguageSettingsScreen as any} options={screenTransitionConfig} />
                 <Stack.Screen name="Favorites" component={FavoritesScreen as any} options={screenTransitionConfig} />
                 <Stack.Screen name="AdminPush" component={AdminPushNotificationScreen as any} options={screenTransitionConfig} />
+                <Stack.Screen name="GuideSearch" component={GuideSearchScreen as any} options={screenTransitionConfig} />
+                <Stack.Screen name="GuideDestination" component={GuideDestinationScreen as any} options={screenTransitionConfig} />
+                <Stack.Screen name="GuideRequestForm" component={GuideRequestFormScreen as any} options={screenTransitionConfig} />
+                <Stack.Screen name="GuideRequests" component={GuideRequestsScreen as any} options={screenTransitionConfig} />
+                <Stack.Screen name="GuideRequestDetail" component={GuideRequestDetailScreen as any} options={screenTransitionConfig} />
+                <Stack.Screen name="GuideDashboard" component={GuideDashboardScreen as any} options={screenTransitionConfig} />
+                <Stack.Screen name="GuideOnboarding" component={GuideOnboardingScreen as any} options={screenTransitionConfig} />
+                <Stack.Screen name="GuideBookingDetail" component={GuideBookingDetailScreen as any} options={screenTransitionConfig} />
               </>
             )}
           </>

@@ -317,9 +317,10 @@ export const ProviderBookingsScreen = () => {
           updateUser({ status: newStatus ? 'active' : 'inactive' });
         }
       }
-    } catch (e) {
+    } catch (e: any) {
       setIsAvailable(!newStatus);
-      Alert.alert('Error', 'Failed to update status');
+      // e.g. "Your account is waiting for admin approval."
+      Alert.alert('Error', e?.response?.data?.message || 'Failed to update status');
     } finally {
       setIsToggling(false);
     }

@@ -46,7 +46,7 @@ const HEADER_HEIGHT_COLLAPSED = 100;
 
 type Props = {
   navigation: NativeStackNavigationProp<any>;
-  route: RouteProp<{ params: { provider: ServiceProvider; service?: Service } }, 'params'>;
+  route: RouteProp<{ params: { provider: ServiceProvider; providerId?: string; service?: Service } }, 'params'>;
 };
 
 const FadeInView = ({ children, delay = 0, style }: any) => {
@@ -87,7 +87,9 @@ const FadeInView = ({ children, delay = 0, style }: any) => {
 };
 
 export const ProviderPublicProfileScreen: React.FC<Props> = ({ navigation, route }) => {
-  const { provider: initialProvider } = route.params || ({} as any);
+  // A shared link carries only the id; screens inside the app pass the whole provider
+  const { provider: initialProvider, providerId: linkedId } = route.params || ({} as any);
+  const providerId: string | undefined = (initialProvider as any)?.id || initialProvider?._id || linkedId;
   const insets = useSafeAreaInsets();
   const scrollY = useRef(new Animated.Value(0)).current;
 
@@ -236,25 +238,27 @@ export const ProviderPublicProfileScreen: React.FC<Props> = ({ navigation, route
   };
 
   useEffect(() => {
-    if (!initialProvider) return;
+    if (!providerId) {
+      setIsLoading(false);
+      return;
+    }
 
     const fetchProviderDetails = async () => {
       try {
-        const id = (initialProvider as any).id || initialProvider._id;
-        const response = await apiService.getProviderById(id);
+        const response = await apiService.getProviderById(providerId);
         if (response.success && response.data) {
           const newData = response.data;
           setProvider(prev => ({
             ...prev,
             ...newData,
-            serviceRates: newData.serviceRates || prev.serviceRates,
-            profileImage: newData.profileImage || newData.avatar || prev.profileImage,
-            bio: newData.bio || newData.about || prev.bio,
+            serviceRates: newData.serviceRates || prev?.serviceRates,
+            profileImage: newData.profileImage || newData.avatar || prev?.profileImage,
+            bio: newData.bio || newData.about || prev?.bio,
           }));
         }
 
         try {
-          const reviewsResponse = await apiService.getProviderReviews(id);
+          const reviewsResponse = await apiService.getProviderReviews(providerId);
           if (reviewsResponse.success && reviewsResponse.data) {
             setReviews(reviewsResponse.data.reviews || []);
             setReviewStats(reviewsResponse.data.stats || null);
@@ -271,16 +275,20 @@ export const ProviderPublicProfileScreen: React.FC<Props> = ({ navigation, route
     fetchProviderDetails();
 
     const checkFavoriteStatus = async () => {
-      const providerId = (initialProvider as any).id || initialProvider._id;
       const favorited = await isFavorited(providerId);
       setIsBookmarked(favorited);
     };
     checkFavoriteStatus();
-  }, [initialProvider]);
+  }, [providerId]);
 
   // Guard: this screen requires a valid provider to render (all hooks above must run
   // unconditionally on every render, so this check comes after them)
   if (!provider) {
+    // Opened from a link: wait for the profile to arrive
+    if (isLoading) {
+      return <ActivityIndicator style={{ flex: 1 }} size="large" color={COLORS.primary} />;
+    }
+
     return (
       <MissingDataFallback
         onGoBack={() => navigation.goBack()}

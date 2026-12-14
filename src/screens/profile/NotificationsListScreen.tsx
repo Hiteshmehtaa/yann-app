@@ -9,6 +9,7 @@ import { COLORS, SPACING, TYPOGRAPHY, RADIUS, SHADOWS } from '../../utils/theme'
 import { EmptyState } from '../../components/EmptyState';
 import { LottieAnimations } from '../../utils/lottieAnimations';
 import { useNotifications, AppNotification } from '../../contexts/NotificationContext';
+import { openGuideNotification } from '../../navigation/guideLinks';
 
 // Animated Item Component
 const AnimatedNotificationItem = ({ children, index }: { children: React.ReactNode, index: number }) => {
@@ -55,7 +56,7 @@ const getNotificationIcon = (type: string) => {
     case 'booking_rejected': return 'close-circle';
     case 'booking_completed': return 'checkmark-done-circle';
     case 'referral_success': return 'gift';
-    default: return 'notifications';
+    default: return type.startsWith('guide_') ? 'compass' : 'notifications';
   }
 };
 
@@ -67,7 +68,7 @@ const getNotificationColor = (type: string): [string, string] => {
     case 'booking_rejected': return ['#EF4444', '#DC2626'];
     case 'booking_completed': return ['#8B5CF6', '#7C3AED'];
     case 'referral_success': return ['#F59E0B', '#D97706'];
-    default: return ['#6B7280', '#4B5563'];
+    default: return type.startsWith('guide_') ? ['#2563EB', '#7C3AED'] : ['#6B7280', '#4B5563'];
   }
 };
 
@@ -100,6 +101,8 @@ export const NotificationsListScreen = () => {
     if (!notification.read) {
       markAsRead(notification.id);
     }
+
+    if (openGuideNotification(notification)) return;
 
     const isBookingNotification = [
       'booking_accepted',

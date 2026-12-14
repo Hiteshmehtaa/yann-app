@@ -201,8 +201,8 @@ const styles = StyleSheet.create({
   },
   sheet: {
     backgroundColor: COLORS.white,
-    borderTopLeftRadius: RADIUS.xxlarge,
-    borderTopRightRadius: RADIUS.xxlarge,
+    borderTopLeftRadius: RADIUS.xlarge,
+    borderTopRightRadius: RADIUS.xlarge,
     paddingHorizontal: SPACING.xl,
     paddingBottom: SPACING.xxl,
     paddingTop: SPACING.md,

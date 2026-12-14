@@ -177,12 +177,7 @@ export const ProviderEarningsScreen: React.FC<Props> = ({ navigation }) => {
                     ₹{(earnings?.totalEarnings ?? 0).toLocaleString('en-IN')}
                   </Text>
                 </View>
-                <View style={[styles.growthBadge, { backgroundColor: addAlpha(COLORS.success, 0.1) }]}>
-                  <Ionicons name="trending-up" size={14} color={COLORS.success} />
-                  <Text style={styles.growthText}>+12.5%</Text>
-                </View>
               </View>
-              <Text style={styles.totalSubtext}>vs. last {selectedPeriod}</Text>
             </Animated.View>
 
             {/* Period Selector Tabs */}
@@ -366,24 +361,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: COLORS.text,
     letterSpacing: -0.5,
-  },
-  growthBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 99,
-    gap: 4,
-  },
-  growthText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: COLORS.success,
-  },
-  totalSubtext: {
-    fontSize: 13,
-    color: COLORS.textTertiary,
-    marginTop: 2,
   },
   tabsContainer: {
     flexDirection: 'row',

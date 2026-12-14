@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import SwipeableItem, {
   SwipeableItemImperativeRef,
   useSwipeableItemParams,
+  OpenDirection,
 } from 'react-native-swipeable-item';
 import { COLORS, SPACING, RADIUS, SHADOWS } from '../../utils/theme';
 import { AnimatedTouchable } from './AnimatedTouchable';
@@ -81,8 +82,8 @@ export const SwipeableListItem: React.FC<SwipeableListItemProps> = ({
       key={`swipeable-item`}
       item={{}}
       ref={itemRef}
-      onChange={({ open }) => {
-        if (open) {
+      onChange={({ openDirection }) => {
+        if (openDirection !== OpenDirection.NONE) {
           onSwipeStart?.();
         } else {
           onSwipeEnd?.();

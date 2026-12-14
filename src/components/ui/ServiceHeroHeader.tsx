@@ -10,7 +10,7 @@ import { useResponsive } from '../../hooks/useResponsive';
 // In production, replace with actual images from assets or remote URLs
 const SERVICE_THEMES: Record<string, {
   icon: keyof typeof Ionicons.glyphMap;
-  gradient: string[];
+  gradient: [string, string, ...string[]];
   accent: string;
   illustration?: string; // Future: Add actual image URLs
 }> = {

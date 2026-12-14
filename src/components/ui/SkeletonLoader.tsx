@@ -1,11 +1,11 @@
 import React, { useEffect, useRef } from 'react';
-import { View, StyleSheet, Animated, ViewStyle, StyleProp } from 'react-native';
+import { View, StyleSheet, Animated, ViewStyle, StyleProp, DimensionValue } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { COLORS, RADIUS } from '../../utils/theme';
 import { useTheme } from '../../contexts/ThemeContext';
 
 interface SkeletonLoaderProps {
-  width?: number | string;
+  width?: DimensionValue;
   height?: number;
   borderRadius?: number;
   style?: StyleProp<ViewStyle>;

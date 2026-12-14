@@ -296,6 +296,12 @@ export const ProviderProfileScreen: React.FC<Props> = ({ navigation }) => {
       onPress: handleVerification,
     },
     {
+      icon: 'compass-outline',
+      title: 'Guide with Yann',
+      subtitle: 'Offer local tours and manage guide bookings',
+      onPress: () => navigation.navigate('GuideDashboard'),
+    },
+    {
       icon: 'card-outline',
       title: 'Bank Details',
       subtitle: 'Manage your bank account for withdrawals',

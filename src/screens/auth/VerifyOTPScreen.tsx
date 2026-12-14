@@ -284,27 +284,32 @@ export const VerifyOTPScreen: React.FC<Props> = ({ navigation, route }) => {
                   </Text>
                 </TouchableOpacity>
 
-                <View style={styles.dotSeparator} />
+                {/* Voice OTP exists for phone numbers only */}
+                {!identifier.includes('@') && (
+                  <>
+                    <View style={styles.dotSeparator} />
 
-                <TouchableOpacity
-                  onPress={async () => {
-                    try {
-                      setIsLoading(true);
-                      await apiService.requestCallOTP(identifier);
-                      Alert.alert('Call Requested', 'Our concierge will call you shortly with your code.');
-                    } catch (error: any) {
-                      Alert.alert('Error', error.message || 'Failed to request call');
-                    } finally {
-                      setIsLoading(false);
-                    }
-                  }}
-                  disabled={isLoading}
-                  style={styles.resendButton}
-                >
-                  <Text style={[styles.resendLink, isLoading && styles.disabledText]}>
-                    GET A CALL
-                  </Text>
-                </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={async () => {
+                        try {
+                          setIsLoading(true);
+                          await apiService.requestCallOTP(identifier);
+                          Alert.alert('Call Requested', 'Our concierge will call you shortly with your code.');
+                        } catch (error: any) {
+                          Alert.alert('Error', error.message || 'Failed to request call');
+                        } finally {
+                          setIsLoading(false);
+                        }
+                      }}
+                      disabled={isLoading}
+                      style={styles.resendButton}
+                    >
+                      <Text style={[styles.resendLink, isLoading && styles.disabledText]}>
+                        GET A CALL
+                      </Text>
+                    </TouchableOpacity>
+                  </>
+                )}
               </View>
             </View>
           </Animated.View>

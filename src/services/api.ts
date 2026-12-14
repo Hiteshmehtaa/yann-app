@@ -4,6 +4,16 @@ import { Platform } from 'react-native';
 import { getApiBaseUrl, PRODUCTION_API_URL } from '../utils/constants';
 import { storage } from '../utils/storage';
 import { getErrorMessage } from '../utils/errorMessages';
+import type {
+  GuideBooking,
+  GuideDestinationResult,
+  GuideOptions,
+  GuideAccount,
+  IdentityStatus,
+  MyGuide,
+  MyGuideRequest,
+  PageInfo,
+} from '../types/guide';
 import type { AuthResponse, ApiResponse, Booking, ServiceProvider, User, Service, ServiceProviderListItem, ServiceCount, ProviderDashboardData, Address } from '../types';
 
 /**
@@ -404,19 +414,6 @@ class ApiService {
   }
 
   /**
-   * GET /api/services/[id]
-   * Get single service details
-   */
-  async getServiceById(serviceId: string): Promise<ApiResponse<Service>> {
-    try {
-      const response = await this.client.get(`/services/${serviceId}`);
-      return response.data;
-    } catch (error: any) {
-      throw error;
-    }
-  }
-
-  /**
    * GET /api/services/[id]/providers
    * Get providers for a specific service by service ID
    * Website uses this on service detail pages
@@ -435,19 +432,6 @@ class ApiService {
         service: response.data.service,
         meta: response.data.meta,
       };
-    } catch (error: any) {
-      throw error;
-    }
-  }
-
-  /**
-   * GET /api/services/[id]/reviews
-   * Get reviews for a service
-   */
-  async getServiceReviews(serviceId: string): Promise<ApiResponse<any[]>> {
-    try {
-      const response = await this.client.get(`/services/${serviceId}/reviews`);
-      return response.data;
     } catch (error: any) {
       throw error;
     }
@@ -1226,25 +1210,7 @@ class ApiService {
   }
 
   async uploadProviderAvatar(base64Image: string): Promise<ApiResponse> {
-    console.log('🔐 Uploading provider avatar...');
-    // Try provider-specific endpoint first
-    try {
-      const response = await this.client.post('/provider/profile/avatar', {
-        image: base64Image
-      }, {
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        withCredentials: true,
-      });
-      console.log('✅ Provider avatar upload successful');
-      return response.data;
-    } catch (error: any) {
-      console.warn('⚠️ /provider/profile/avatar failed, trying fallback to /profile/avatar', error.message);
-      // Fallback to generic endpoint if specific one fails (for backward compatibility)
-      return this.uploadAvatar(base64Image);
-    }
+    return this.uploadAvatar(base64Image);
   }
 
   // Debug endpoint for testing
@@ -1431,15 +1397,6 @@ class ApiService {
   }
 
   /**
-   * POST /api/bookings/pay-with-wallet
-   * Create booking and pay with wallet balance
-   */
-  async createBookingWithWallet(bookingData: any): Promise<ApiResponse<Booking>> {
-    const response = await this.client.post('/bookings/pay-with-wallet', bookingData);
-    return response.data;
-  }
-
-  /**
    * GET /api/wallet/refund
    * Check for failed transactions that can be refunded
    */
@@ -1596,20 +1553,6 @@ class ApiService {
   // ====================================================================
 
   /**
-   * POST /api/aadhaar/initiate
-   * Initiate Aadhaar verification via Meon DigiLocker
-   */
-  async initiateAadhaarVerification(data: {
-    userId: string;
-    userType: 'homeowner' | 'provider';
-    aadhaarNumber: string;
-    redirectUrl?: string;
-  }): Promise<ApiResponse<{ verificationUrl: string; requestId: string; expiresAt: string }>> {
-    const response = await this.client.post('/aadhaar/initiate', data);
-    return response.data;
-  }
-
-  /**
    * GET /api/aadhaar/status
    * Check Aadhaar verification status
    */
@@ -1640,22 +1583,6 @@ class ApiService {
     documents: Record<string, string>; // docType -> base64 data URL
   }): Promise<ApiResponse<{ user: any }>> {
     const response = await this.client.post('/identity/submit-documents', data);
-    return response.data;
-  }
-
-  /**
-   * GET /api/identity/status
-   * Get identity verification status for current user
-   */
-  async getIdentityStatus(): Promise<ApiResponse<{
-    identityType: string | null;
-    identityVerificationStatus: string;
-    identitySubmittedAt: string | null;
-    identityApprovedAt: string | null;
-    identityRejectedAt: string | null;
-    identityRejectionReason: string | null;
-  }>> {
-    const response = await this.client.get('/identity/status');
     return response.data;
   }
 
@@ -1738,13 +1665,11 @@ class ApiService {
   }
 
   /**
-   * POST /api/auth/request-call-otp
-   * Request OTP via phone call
+   * POST /api/auth/voice-otp
+   * Read the current OTP out in a phone call (phone numbers only)
    */
-  async requestCallOTP(identifier: string): Promise<ApiResponse> {
-    const response = await this.client.post('/auth/request-call-otp', {
-      identifier
-    });
+  async requestCallOTP(phone: string): Promise<ApiResponse> {
+    const response = await this.client.post('/auth/voice-otp', { phone });
     return response.data;
   }
 
@@ -2009,7 +1934,88 @@ class ApiService {
       };
     }
   }
+
+  // ====================================================================
+  // GUIDE ENDPOINTS
+  // ====================================================================
+
+  async searchGuideServices(query: string): Promise<{ data: { query: string; results: GuideDestinationResult[] } }> {
+    const response = await this.client.get('/guide-services/search', { params: { q: query } });
+    return response.data;
+  }
+
+  async getGuideDestination(destinationId: string): Promise<{ data: GuideDestinationResult }> {
+    const response = await this.client.get(`/guide-services/destinations/${destinationId}`);
+    return response.data;
+  }
+
+  async getGuideOptions(): Promise<{ data: GuideOptions }> {
+    const response = await this.client.get('/guide-services/options');
+    return response.data;
+  }
+
+  async createGuideRequest(body: Record<string, unknown>): Promise<{ data: MyGuideRequest; message: string; duplicate: boolean }> {
+    const response = await this.client.post('/guide-booking-requests', body);
+    return response.data;
+  }
+
+  async getMyGuideRequests(page = 1): Promise<{ data: MyGuideRequest[]; pagination: PageInfo }> {
+    const response = await this.client.get('/guide-booking-requests/me', { params: { page, limit: 10 } });
+    return response.data;
+  }
+
+  async getGuideRequest(requestId: string): Promise<{ data: MyGuideRequest }> {
+    const response = await this.client.get(`/guide-booking-requests/${requestId}`);
+    return response.data;
+  }
+
+  async cancelGuideRequest(requestId: string, reason: string): Promise<{ data: MyGuideRequest }> {
+    const response = await this.client.post(`/guide-booking-requests/${requestId}/cancel`, { reason });
+    return response.data;
+  }
+
+  /** `data` is null when the account has no guide profile yet. */
+  async getMyGuideProfile(): Promise<{ data: MyGuide | null; account?: GuideAccount }> {
+    const response = await this.client.get('/guides/me');
+    return response.data;
+  }
+
+  async saveGuideProfile(body: Record<string, unknown>, exists: boolean): Promise<{ data: MyGuide }> {
+    const response = exists
+      ? await this.client.patch('/guides/me', body)
+      : await this.client.post('/guides/profile', body);
+    return response.data;
+  }
+
+  async submitGuideProfile(): Promise<{ data: MyGuide }> {
+    const response = await this.client.post('/guides/me/submit');
+    return response.data;
+  }
+
+  async setGuideAvailability(availability: 'available' | 'unavailable'): Promise<{ data: MyGuide }> {
+    const response = await this.client.patch('/guides/me/availability', { availability });
+    return response.data;
+  }
+
+  async startGuideVerification(returnUrl: string): Promise<{ data: { redirectUrl: string; status: IdentityStatus } }> {
+    const response = await this.client.post('/guides/me/identity-verification', { consentAccepted: true, returnUrl });
+    return response.data;
+  }
+
+  async refreshGuideVerification(): Promise<{ data: { status: IdentityStatus } }> {
+    const response = await this.client.get('/guides/me/identity-verification', { params: { refresh: 1 } });
+    return response.data;
+  }
+
+  async getGuideBookings(scope: 'upcoming' | 'past', page = 1): Promise<{ data: GuideBooking[]; pagination: PageInfo }> {
+    const response = await this.client.get('/guides/me/bookings', { params: { scope, page, limit: 10 } });
+    return response.data;
+  }
+
+  async getGuideBooking(bookingId: string): Promise<{ data: GuideBooking }> {
+    const response = await this.client.get(`/guides/me/bookings/${bookingId}`);
+    return response.data;
+  }
 }
 
 export const apiService = new ApiService();
-

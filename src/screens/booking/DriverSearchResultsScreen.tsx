@@ -162,7 +162,9 @@ export const DriverSearchResultsScreen: React.FC<Props> = ({ navigation, route }
         const tTypes = (driver.transmissionTypes || []).map(t => t.toLowerCase());
         const trips = (driver.tripPreferences || []).map(t => t.toLowerCase());
 
-        const matchesVehicle = vTypes.length === 0 || vTypes.includes(vehicleType.toLowerCase());
+        // partners list multi-seaters as "van"; there is no "muv" for them to pick
+        const wanted = vehicleType.toLowerCase() === 'muv' ? ['muv', 'van'] : [vehicleType.toLowerCase()];
+        const matchesVehicle = vTypes.length === 0 || wanted.some(type => vTypes.includes(type));
         const matchesTransmission = tTypes.length === 0 || tTypes.includes(transmission.toLowerCase());
         const matchesTrip = trips.length === 0 || trips.includes(tripType.toLowerCase()) || trips.includes('both');
 

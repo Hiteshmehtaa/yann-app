@@ -143,7 +143,7 @@ export const MapLocationPickerModal: React.FC<MapLocationPickerModalProps> = ({
       
       if (results.length > 0) {
         const suggestions: SearchSuggestion[] = results.slice(0, 5).map((result, index) => ({
-          description: `${result.name || result.street || 'Location'} ${index + 1}`,
+          description: results.length > 1 ? `${query} (${index + 1})` : query,
           latitude: result.latitude,
           longitude: result.longitude,
         }));
@@ -305,7 +305,7 @@ export const MapLocationPickerModal: React.FC<MapLocationPickerModalProps> = ({
   }, [visible, initialLocation, getAddressFromCoords]);
 
   // Skeleton loader component
-  const SkeletonLine = ({ width }: { width: string }) => (
+  const SkeletonLine = ({ width }: { width: `${number}%` }) => (
     <View style={[styles.skeletonLine, { width }]} />
   );
 

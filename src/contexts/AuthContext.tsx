@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext, useEffect, ReactNode, useMemo } from 'react';
+import React, { createContext, useState, useContext, useEffect, ReactNode, useMemo, useCallback } from 'react';
 import { apiService } from '../services/api';
 import { storage } from '../utils/storage';
 import { registerForPushNotificationsAsync, setupNotificationListeners } from '../utils/notifications';
@@ -312,15 +312,18 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setIsGuest(true);
   };
 
-  const updateUser = (userData: Partial<User>) => {
-    if (user) {
-      const updatedUser = { ...user, ...userData };
-      setUser(updatedUser);
+  // Must keep the same identity: screens refresh the profile in effects that depend on it,
+  // and a new function after every update made them refetch forever.
+  const updateUser = useCallback((userData: Partial<User>) => {
+    setUser((current) => {
+      if (!current) return current;
+      const updatedUser = { ...current, ...userData };
       storage.saveUserData(updatedUser).catch((error) => {
         console.error('Failed to persist updated user data:', error);
       });
-    }
-  };
+      return updatedUser;
+    });
+  }, []);
 
   const completeOnboarding = async () => {
     try {

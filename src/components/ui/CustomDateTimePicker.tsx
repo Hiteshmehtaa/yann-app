@@ -14,6 +14,11 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { COLORS, SPACING, TYPOGRAPHY, RADIUS, SHADOWS } from '../../utils/theme';
 
+// Calendar days are local dates; toISOString() would shift them by the UTC offset
+/** The date's calendar day on this phone. toISOString() gives the UTC day. */
+export const toCalendarDay = (date: Date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
 interface CustomDateTimePickerProps {
     label: string;
     value: Date | null;
@@ -148,11 +153,12 @@ export const CustomDateTimePicker: React.FC<CustomDateTimePickerProps> = ({
                             <View style={styles.dateHeaderDivider} />
 
                             <Calendar
-                                current={value ? value.toISOString().split('T')[0] : new Date().toISOString().split('T')[0]}
-                                minDate={minimumDate ? minimumDate.toISOString().split('T')[0] : undefined}
+                                current={toCalendarDay(value || new Date())}
+                                minDate={minimumDate ? toCalendarDay(minimumDate) : undefined}
                                 onDayPress={(day: { dateString: string; }) => {
                                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                                    const newDate = new Date(day.dateString);
+                                    const [year, month, date] = day.dateString.split('-').map(Number);
+                                    const newDate = new Date(year, month - 1, date);
                                     if (value) {
                                         newDate.setHours(value.getHours(), value.getMinutes());
                                     } else {
@@ -164,7 +170,7 @@ export const CustomDateTimePicker: React.FC<CustomDateTimePickerProps> = ({
                                 markedDates={
                                     value
                                         ? {
-                                            [value.toISOString().split('T')[0]]: {
+                                            [toCalendarDay(value)]: {
                                                 selected: true,
                                                 disableTouchEvent: true,
                                                 selectedColor: '#D1E3FF',

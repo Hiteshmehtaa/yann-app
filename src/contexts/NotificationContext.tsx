@@ -5,14 +5,18 @@ import * as Notifications from 'expo-notifications';
 import { useAuth } from './AuthContext';
 import { apiService } from '../services/api';
 import { stopBuzzer, initializeBuzzerSound } from '../utils/soundNotifications';
+import { openGuideNotification } from '../navigation/guideLinks';
 
 export interface AppNotification {
   id: string;
-  type: 'otp_start' | 'otp_end' | 'booking_accepted' | 'booking_rejected' | 'booking_completed' | 'booking_expired' | 'booking_request' | 'booking_request_reminder' | 'booking_cancelled' | 'payment_required' | 'completion_payment_required' | 'referral_success' | 'general';
+  type: 'otp_start' | 'otp_end' | 'booking_accepted' | 'booking_rejected' | 'booking_completed' | 'booking_expired' | 'booking_request' | 'booking_request_reminder' | 'booking_cancelled' | 'payment_required' | 'completion_payment_required' | 'referral_success' | 'guide_request_received' | 'guide_assigned' | 'guide_new_assignment' | 'guide_assignment_removed' | 'guide_request_cancelled' | 'guide_request_rejected' | 'guide_request_completed' | 'guide_verification' | 'guide_profile_status' | 'general';
   title: string;
   message: string;
   otp?: string;
   bookingId?: string;
+  // Guide notifications
+  requestId?: string;
+  audience?: 'user' | 'guide';
   completionAmount?: number;
   expiresAt?: string;
   serviceName?: string;
@@ -154,6 +158,8 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
         message: notification.request.content.body || '',
         otp: data.otp as string | undefined,
         bookingId: data.bookingId as string | undefined,
+        requestId: data.requestId as string | undefined,
+        audience: data.audience as AppNotification['audience'],
         completionAmount: data.completionAmount as number | undefined,
         expiresAt: data.expiresAt as string | undefined,
         serviceName: data.serviceName as string | undefined,
@@ -320,6 +326,8 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
         console.log(`🚫 Filtering tapped notification: not for current user`);
         return;
       }
+
+      if (openGuideNotification(data)) return;
 
       // BOOKING REQUEST: Show incoming request modal (only for providers)
       if ((data.type === 'booking_request' || data.type === 'booking_request_reminder') && data.bookingId) {
@@ -558,6 +566,8 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
           title: n.title,
           message: n.message,
           bookingId: n.data?.bookingId,
+          requestId: n.data?.requestId,
+          audience: n.data?.audience,
           otp: n.data?.otp,
           completionAmount: n.data?.completionAmount,
           timestamp: n.timestamp,

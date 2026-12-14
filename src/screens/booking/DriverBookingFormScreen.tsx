@@ -26,7 +26,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { apiService } from '../../services/api';
 import { COLORS, SPACING, RADIUS, SHADOWS, TYPOGRAPHY, GRADIENTS } from '../../utils/theme';
 import { FloatingLabelInput } from '../../components/ui/FloatingLabelInput';
-import { CustomDateTimePicker } from '../../components/ui/CustomDateTimePicker';
+import { CustomDateTimePicker, toCalendarDay } from '../../components/ui/CustomDateTimePicker';
 import { BookingAnimation } from '../../components/animations';
 import { MissingDataFallback } from '../../components/MissingDataFallback';
 import * as Haptics from 'expo-haptics';
@@ -271,7 +271,7 @@ export const DriverBookingFormScreen: React.FC<Props> = ({ navigation, route }) 
                     longitude: pickupCoords?.longitude || 0,
                     phone: user?.phone || '',
                 },
-                bookingDate: bookingDate ? bookingDate.toISOString().split('T')[0] : '',
+                bookingDate: bookingDate ? toCalendarDay(bookingDate) : '',
                 bookingTime: bookingTime || '09:00',
                 startTime: bookingTime || '09:00',
                 endTime: endTimeObj.toTimeString().substring(0, 5),

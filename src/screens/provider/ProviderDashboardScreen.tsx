@@ -236,7 +236,7 @@ export const ProviderDashboardScreen: React.FC<Props> = ({ navigation }) => {
             </TouchableOpacity>
             <TouchableOpacity onPress={() => navigation.navigate('ProviderProfile')}>
               <Image
-                source={{ uri: user?.avatar || 'https://ui-avatars.com/api/?name=User&background=random' }}
+                source={{ uri: user?.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.name || 'User')}&background=random` }}
                 style={styles.avatar}
               />
             </TouchableOpacity>

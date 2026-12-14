@@ -40,6 +40,7 @@ import { SkeletonServiceCard } from '../../components/ui/SkeletonLoader';
 import { UpdateNotificationBanner } from '../../components/ui/UpdateNotificationBanner';
 import { ErrorDisplay } from '../../components/ui/ErrorDisplay';
 import { EmptyState } from '../../components/EmptyState';
+import { GuideEntryCard } from '../../components/home/GuideEntryCard';
 import { LottieAnimations } from '../../utils/lottieAnimations';
 import { COLORS, SHADOWS } from '../../utils/theme';
 import { useResponsive } from '../../hooks/useResponsive';
@@ -452,6 +453,8 @@ export const HomeScreen: React.FC<Props> = ({ navigation }) => {
           <View style={styles.contentSection}>
             {/* Banner */}
             <RotatingLottieBanner />
+
+            <GuideEntryCard onPress={() => navigation.navigate('GuideSearch')} />
 
             {/* Service Matrix (Bento Grid) */}
             <View style={styles.sectionHeader}>
