@@ -13,7 +13,6 @@ import {
   EmptyView,
   ErrorView,
   Field,
-  FieldError,
   GuideScreen,
   Loading,
   Muted,
@@ -222,7 +221,6 @@ export const GuideRequestFormScreen: React.FC<NativeStackScreenProps<any>> = ({ 
           <Field label="Accessibility or other needs" value={accessibility} onChangeText={setAccessibility} maxLength={lists.limits.notesMax} multiline error={errors.accessibilityNeeds} />
           <Field label="Notes for our team" value={notes} onChangeText={setNotes} maxLength={lists.limits.notesMax} multiline error={errors.notes} />
 
-          <FieldError message={failure ? failure.message : undefined} />
           <Button title="Send request" onPress={submit} loading={submitting} />
         </>
       )}
